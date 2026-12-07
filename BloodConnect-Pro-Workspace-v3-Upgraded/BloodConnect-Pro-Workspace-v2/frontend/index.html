@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090d13" />
+  <meta name="description" content="BloodConnect — coordinate blood donation, emergency matching, blood bank inventory and community camps." />
+  <title>BloodConnect — Care that connects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="overview" aria-label="BloodConnect home">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5c-2.8 4.1-9 10.3-9 16.3a9 9 0 0 0 18 0c0-6-6.2-12.2-9-16.3Z" fill="currentColor"/><path d="M11.5 19.5c.4 2.5 2 4.1 4.5 4.6" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.8"/></svg></span>
+        <span><strong>BloodConnect</strong><small>Care that connects</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-link" data-page="requests"><span class="nav-icon">✚</span>Blood requests <span class="nav-count" id="requestNavCount">0</span></button>
+        <button class="nav-link" data-page="inventory"><span class="nav-icon">▦</span>Blood inventory</button>
+        <button class="nav-link" data-page="donors"><span class="nav-icon">♡</span>Donor hub</button>
+        <button class="nav-link" data-page="camps"><span class="nav-icon">◷</span>Donation camps</button>
+        <button class="nav-link" data-page="map"><span class="nav-icon">⌖</span>Nearby map</button>
+        <button class="nav-link" data-page="guide"><span class="nav-icon">▤</span>Donation guide</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card">
+          <span class="privacy-icon">⌑</span>
+          <div><strong>Your privacy matters</strong><p>Donor contacts are shared only after acceptance.</p></div>
+        </div>
+        <div class="sidebar-foot"><span class="online-dot"></span> Live coordination <span class="version">v1.0</span></div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div class="crumb"><span>Workspace</span><b>/</b><strong id="pageTitle">Overview</strong></div>
+        <div class="top-actions">
+          <button class="icon-button notification-button" id="notificationButton" aria-label="Notifications">♧<span class="notification-dot" id="notificationDot"></span></button>
+          <select id="roleSwitcher" class="role-switcher" aria-label="Switch account role" hidden></select>
+          <button class="user-chip" id="authButton"><span class="avatar" id="userAvatar">G</span><span id="userLabel">Guest</span><span class="user-chevron">⌄</span></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page active" id="page-overview">
+          <div class="welcome-row">
+            <div><div class="eyebrow"><span class="online-dot"></span> COMMUNITY BLOOD NETWORK</div><h1>Every donation<br class="mobile-break" /> brings hope closer.</h1><p class="lead">A clearer, faster way to connect people who can help with people who need it.</p></div>
+            <button class="button button-primary button-large" data-action="new-request"><span>＋</span> Request blood</button>
+          </div>
+          <div class="hero-strip">
+            <div class="hero-pulse"><span class="pulse-ring"></span><span class="pulse-core">!</span></div>
+            <div class="hero-message"><span class="eyebrow rose-text">EMERGENCY RESPONSE</span><h2 id="urgentHeadline">Help can be closer than you think.</h2><p id="urgentSubline">See verified requests, available inventory and nearby donation camps in one place.</p></div>
+            <button class="button button-glass" data-page="requests">View live requests <span>↗</span></button>
+            <div class="hero-glow"></div>
+          </div>
+          <div class="stat-grid" id="statGrid">
+            <div class="stat-card"><span class="stat-icon teal-icon">♡</span><div><span class="stat-label">Available donors</span><strong id="statDonors">—</strong><small>Ready to be contacted</small></div></div>
+            <div class="stat-card"><span class="stat-icon rose-icon">✚</span><div><span class="stat-label">Open requests</span><strong id="statRequests">—</strong><small>Across the network</small></div></div>
+            <div class="stat-card"><span class="stat-icon amber-icon">▦</span><div><span class="stat-label">Blood units</span><strong id="statUnits">—</strong><small>Unexpired inventory</small></div></div>
+            <div class="stat-card"><span class="stat-icon blue-icon">◷</span><div><span class="stat-label">Upcoming camps</span><strong id="statCamps">—</strong><small>Open for registration</small></div></div>
+          </div>
+          <div class="section-grid">
+            <section class="panel panel-large">
+              <div class="section-heading"><div><span class="eyebrow">LIVE NETWORK</span><h2>Urgent blood requests</h2></div><button class="text-button" data-page="requests">All requests <span>→</span></button></div>
+              <div class="request-list" id="overviewRequests"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></div>
+            </section>
+            <section class="panel">
+              <div class="section-heading"><div><span class="eyebrow">COMMUNITY</span><h2>Next camp</h2></div><button class="icon-button small" data-page="camps" aria-label="View all camps">↗</button></div>
+              <div id="nextCamp"><div class="skeleton skeleton-card"></div></div>
+            </section>
+          </div>
+          <div class="section-grid lower-grid">
+            <section class="panel panel-large">
+              <div class="section-heading"><div><span class="eyebrow">STOCK SNAPSHOT</span><h2>Availability by blood group</h2></div><button class="text-button" data-page="inventory">Inventory <span>→</span></button></div>
+              <div class="blood-group-grid" id="bloodGroupSnapshot"></div>
+            </section>
+            <section class="guide-cta">
+              <div class="guide-art"><span>✦</span><span>✚</span><i></i></div>
+              <span class="eyebrow">GOOD TO KNOW</span><h2>First time donating?</h2><p>Get simple, science-backed guidance for before and after your donation.</p><button class="button button-outline" data-page="guide">Read the guide <span>→</span></button>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-requests">
+          <div class="page-heading"><div><span class="eyebrow rose-text">LIVE COORDINATION</span><h1>Blood requests</h1><p>Urgency-ranked requests with protected contact details.</p></div><button class="button button-primary" data-action="new-request">＋ New request</button></div>
+          <div class="filter-row"><span class="filter-caption">OPEN NETWORK</span><span class="live-pill"><i></i> Auto-refresh every 20 seconds</span><button class="button button-quiet" id="refreshButton">↻ Refresh</button></div>
+          <div class="request-list request-list-full" id="allRequests"><div class="skeleton skeleton-row"></div></div>
+        </section>
+
+        <section class="page" id="page-inventory">
+          <div class="page-heading"><div><span class="eyebrow teal-text">BLOOD BANK OPERATIONS</span><h1>Blood inventory</h1><p>Track component stock, expiry windows and auditable issues.</p></div><div class="fefo-badge"><span>↘</span> FEFO issuing enabled</div></div>
+          <div class="inventory-callout"><span class="callout-check">✓</span><div><strong>Earliest expiry is issued first</strong><p>Stock with the nearest expiry date is consumed before fresher batches.</p></div><span class="callout-label">FEFO</span></div>
+          <div id="inventoryGrid" class="inventory-grid"></div>
+          <div class="section-grid inventory-bottom">
+            <section class="panel">
+              <div class="section-heading"><div><span class="eyebrow">BATCHES</span><h2>Expiring soon</h2></div></div>
+              <div class="table-wrap"><table><thead><tr><th>Group / Component</th><th>Units</th><th>Expires</th><th>Source</th></tr></thead><tbody id="expiringTable"></tbody></table></div>
+            </section>
+            <section class="panel">
+              <div class="section-heading"><div><span class="eyebrow">AUDIT TRAIL</span><h2>Recent activity</h2></div></div>
+              <div class="activity-list" id="inventoryAudit"></div>
+            </section>
+          </div>
+          <section class="panel staff-tools" id="inventoryTools" hidden>
+            <div class="section-heading"><div><span class="eyebrow">STAFF WORKFLOW</span><h2>Stock adjustment</h2></div><span class="staff-pill">Authorized staff</span></div>
+            <div class="section-grid form-grid">
+              <form id="stockAddForm" class="inline-form">
+                <h3>Receive a batch</h3><div class="form-pair"><label>Blood group<select name="blood_group" class="blood-options"></select></label><label>Component<select name="component" class="component-options"></select></label></div>
+                <div class="form-pair"><label>Units<input name="units" type="number" min="1" max="500" required /></label><label>Expiry date<input name="expires_on" type="date" required /></label></div>
+                <label>Source / facility<input name="source" required maxlength="120" placeholder="e.g. Central Hospital" /></label><button class="button button-teal">＋ Add batch</button>
+              </form>
+              <form id="stockIssueForm" class="inline-form">
+                <h3>Issue units <span class="mini-note">FEFO</span></h3><div class="form-pair"><label>Blood group<select name="blood_group" class="blood-options"></select></label><label>Component<select name="component" class="component-options"></select></label></div>
+                <div class="form-pair"><label>Units<input name="units" type="number" min="1" max="500" required /></label><label>Issue note<input name="note" required maxlength="160" placeholder="Patient / ward reference" /></label></div>
+                <button class="button button-outline rose-outline">− Issue from stock</button>
+              </form>
+            </div>
+          </section>
+        </section>
+
+        <section class="page" id="page-donors">
+          <div class="page-heading"><div><span class="eyebrow teal-text">DONOR COMMUNITY</span><h1>Donor hub</h1><p>Stay informed, check your eligibility and manage your availability.</p></div><span class="privacy-pill">⌑ Contact protected</span></div>
+          <div id="donorProfileArea"></div>
+          <section class="panel donor-matches">
+            <div class="section-heading"><div><span class="eyebrow">COMPATIBLE NETWORK</span><h2>Requests you can help with</h2></div><span class="small-muted">Your personal contact is never shown here.</span></div>
+            <div class="request-list" id="donorRequests"></div>
+          </section>
+          <section class="panel" id="adminRoleTools" hidden>
+            <div class="section-heading"><div><span class="eyebrow">ACCESS CONTROL</span><h2>Grant workspace role</h2></div><span class="staff-pill">Admin only</span></div>
+            <form id="grantRoleForm" class="role-grant-form"><label>Account email<input type="email" name="email" required placeholder="staff@example.org" /></label><label>Role<select name="role"><option value="staff">Hospital / blood bank staff</option><option value="requester">Requester</option><option value="admin">Admin</option></select></label><button class="button button-outline">Grant role</button></form>
+          </section>
+        </section>
+
+        <section class="page" id="page-camps">
+          <div class="page-heading"><div><span class="eyebrow teal-text">LOCAL GIVING</span><h1>Donation camps</h1><p>Find a community drive and reserve your place in a few seconds.</p></div><span class="privacy-pill">Digital pass included</span></div>
+          <div class="camp-grid" id="campGrid"></div>
+          <section class="panel staff-tools" id="campTools" hidden>
+            <div class="section-heading"><div><span class="eyebrow">ORGANIZER WORKSPACE</span><h2>Create a donation camp</h2></div><span class="staff-pill">Authorized staff</span></div>
+            <form id="campCreateForm" class="camp-form">
+              <label>Camp name<input name="title" required maxlength="120" placeholder="Community donor drive" /></label>
+              <div class="form-pair"><label>Venue<input name="venue" required maxlength="160" /></label><label>City<input name="city" required value="Pune" /></label></div>
+              <div class="form-pair"><label>Area<input name="area" required /></label><label>Date<input name="camp_date" type="date" required /></label></div>
+              <div class="form-pair"><label>Available slots<input name="slots_total" type="number" min="1" max="1000" required /></label><label>Blood groups needed<select name="groups_needed" class="blood-options" multiple size="4"></select></label></div>
+              <button class="button button-teal">＋ Publish camp</button>
+            </form>
+          </section>
+          <section class="panel staff-tools" id="passVerifyPanel" hidden>
+            <div class="section-heading"><div><span class="eyebrow">ON-SITE CHECK-IN</span><h2>Verify a digital pass</h2></div><span class="staff-pill">Authorized staff</span></div>
+            <form id="verifyPassForm" class="verify-form"><label>Pass code<input name="pass_code" required placeholder="BC-XXXXXXXXXX" /></label><button class="button button-outline">Verify attendee</button></form><div id="verifyResult" class="verify-result" hidden></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-map">
+          <div class="page-heading"><div><span class="eyebrow teal-text">OPENSTREETMAP</span><h1>Nearby care network</h1><p>Hospitals, blood banks and upcoming camps. Donor locations stay approximate for privacy.</p></div><button class="button button-outline" id="locateButton">⌖ Use my location</button></div>
+          <div class="map-tools"><label>Recipient blood group<select id="mapBloodGroup" class="blood-options"></select></label><button class="button button-outline" id="mapMatchButton">Show matching donor areas</button><span>Matches are broad, anonymized neighborhood pins.</span></div>
+          <div class="map-layout"><div id="networkMap" class="network-map" role="application" aria-label="Map of hospitals, blood banks and camps"></div><aside class="map-side panel"><div class="section-heading"><div><span class="eyebrow">ON THE MAP</span><h2>Care nearby</h2></div></div><div id="mapLocations" class="map-location-list"></div><div id="routeInfo" class="route-info" hidden></div><p class="map-note">Directions open OpenStreetMap routing. Exact donor addresses and coordinates are not displayed.</p></aside></div>
+          <div class="map-fallback" id="mapFallback" hidden>Interactive map could not load. The verified facility list and OpenStreetMap direction links are still available.</div>
+        </section>
+
+        <section class="page" id="page-guide">
+          <div class="page-heading"><div><span class="eyebrow teal-text">DONATION, MADE SIMPLE</span><h1>Your donation guide</h1><p>Practical, general guidance. A clinician can advise on your personal health questions.</p></div><span class="privacy-pill">Evidence-led basics</span></div>
+          <div class="guide-grid">
+            <article class="guide-card"><span class="guide-number">01</span><span class="guide-icon teal-icon">↗</span><h2>Before you donate</h2><ul><li>Drink water and eat a balanced meal.</li><li>Bring photo identification and your donor details.</li><li>Tell staff about medicines, recent illness or travel.</li><li>Get a good night's sleep before your appointment.</li></ul></article>
+            <article class="guide-card"><span class="guide-number">02</span><span class="guide-icon rose-icon">♡</span><h2>After your donation</h2><ul><li>Rest briefly and enjoy the refreshments provided.</li><li>Keep fluids up for the rest of the day.</li><li>Avoid heavy lifting with the donation arm for a few hours.</li><li>Follow the collection team's aftercare instructions.</li></ul></article>
+            <article class="guide-card"><span class="guide-number">03</span><span class="guide-icon amber-icon">⌁</span><h2>Eligibility & cooldown</h2><ul><li>Donors must be 18–65 in this service.</li><li>Whole blood donations use a 90-day cooldown here.</li><li>Eligibility also depends on health and local guidance.</li><li>Staff make the final screening decision at the donation site.</li></ul></article>
+          </div>
+          <section class="panel compatibility-panel"><div class="section-heading"><div><span class="eyebrow">RED CELL COMPATIBILITY</span><h2>Who can donate to whom?</h2></div><span class="small-muted">Simplified ABO/Rh guide · clinical cross-match still required</span></div><div class="table-wrap"><table class="compat-table"><thead><tr><th>Donor ↓ / Recipient →</th><th>A+</th><th>A-</th><th>B+</th><th>B-</th><th>AB+</th><th>AB-</th><th>O+</th><th>O-</th></tr></thead><tbody id="compatibilityTable"></tbody></table></div><p class="compat-note">This matrix describes red blood cell compatibility only. Plasma, platelets and whole blood have different considerations. A medical professional must confirm compatibility before transfusion.</p></section>
+          <div class="myth-row"><div><span class="eyebrow">MYTH CHECK</span><h2>Common questions, clear answers</h2></div><div class="myth-card"><strong>“Donating blood makes you weak.”</strong><p>Most healthy donors return to normal activities soon after. Rest, fluids and the team's aftercare advice matter.</p></div><div class="myth-card"><strong>“My blood type is too common to help.”</strong><p>Every compatible donation helps maintain a safe, timely supply—common types are needed often.</p></div></div>
+        </section>
+      </main>
+      <footer class="footer"><span>BloodConnect <span class="footer-heart">♥</span> Built for a more connected community</span><span>Demo data is clearly marked. Follow local clinical guidance.</span></footer>
+    </div>
+  </div>
+
+  <div class="notification-popover" id="notificationPopover" hidden><div class="popover-heading"><strong>Notifications</strong><button class="icon-button small" id="closeNotifications" aria-label="Close">×</button></div><div id="notificationList"></div></div>
+  <dialog class="modal" id="authDialog"><form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Close">×</button></form><div class="modal-content"><div class="modal-symbol">♥</div><span class="eyebrow">WELCOME TO BLOODCONNECT</span><h2 id="authTitle">Sign in to your account</h2><p id="authDescription">Coordinate care while keeping personal contact details protected.</p><div class="auth-tabs"><button type="button" class="auth-tab active" data-auth-mode="login">Sign in</button><button type="button" class="auth-tab" data-auth-mode="signup">Create account</button></div><form id="authForm" class="auth-form">
+    <div id="signupFields" hidden><label>Your name<input name="name" autocomplete="name" maxlength="80" /></label><label>Join as<select name="role" id="signupRole"><option value="requester">Recipient / requester</option><option value="donor">Blood donor</option></select></label>
+      <div id="donorSignupFields" hidden><div class="form-pair"><label>Blood group<select name="blood_group" class="blood-options"></select></label><label>Age<input name="age" type="number" min="18" max="65" /></label></div><div class="form-pair"><label>City<input name="city" value="Pune" /></label><label>Area<input name="area" /></label></div><label>Phone number<input name="phone" type="tel" autocomplete="tel" /></label><button class="text-button location-form-button" type="button" id="signupLocation">⌖ Use browser location</button><input type="hidden" name="latitude" /><input type="hidden" name="longitude" /><p class="form-hint">Your phone and precise map location are not shown publicly.</p></div>
+    </div>
+    <label>Email address<input name="email" type="email" autocomplete="email" required /></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required /></label><button class="button button-primary full-button" id="authSubmit">Sign in</button><p class="form-hint">Demo account: donor@bloodconnect.test / demo1234</p></form></div></dialog>
+
+  <dialog class="modal" id="requestDialog"><form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Close">×</button></form><div class="modal-content"><div class="modal-symbol rose-symbol">✚</div><span class="eyebrow rose-text">REQUEST BLOOD</span><h2>Share a request</h2><p>Urgent requests alert compatible donors. Contact details remain private until a donor accepts.</p><form id="requestForm" class="auth-form">
+      <label>Patient / request reference<input name="patient" required maxlength="120" placeholder="e.g. Patient initials or ward reference" /></label><div class="form-pair"><label>Blood group<select name="blood_group" class="blood-options"></select></label><label>Units needed<input name="units" type="number" min="1" max="20" value="1" required /></label></div>
+      <div class="form-pair"><label>Urgency<select name="urgency"><option>Critical</option><option>Urgent</option><option selected>Routine</option></select></label><label>Hospital / bank<input name="hospital" required maxlength="140" /></label></div>
+      <div class="form-pair"><label>City<input name="city" value="Pune" required /></label><label>Area<input name="area" required /></label></div>
+      <div class="form-pair"><label>Contact name<input name="contact_name" required maxlength="80" /></label><label>Contact phone<input name="contact_phone" type="tel" required maxlength="24" /></label></div>
+      <button class="text-button location-form-button" type="button" id="requestLocation">⌖ Add my approximate location for matching</button><input type="hidden" name="latitude" /><input type="hidden" name="longitude" />
+      <button class="button button-primary full-button">Publish request</button></form></div></dialog>
+
+  <dialog class="modal" id="matchesDialog"><form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Close">×</button></form><div class="modal-content"><div class="modal-symbol">⌖</div><span class="eyebrow teal-text">COMPATIBLE DONORS</span><h2>Nearby matches</h2><p>Sorted by distance where location is available. Donor contact details are hidden until they accept.</p><div id="matchesBody" class="matches-list"></div></div></dialog>
+
+  <dialog class="modal pass-modal" id="passDialog"><form method="dialog" class="modal-close-form"><button class="modal-close" aria-label="Close">×</button></form><div class="modal-content pass-content"><div class="pass-top"><span class="eyebrow teal-text">YOUR DIGITAL CAMP PASS</span><span class="pass-check">✓</span></div><h2 id="passCampTitle">Camp booking</h2><p id="passCampMeta"></p><div class="qr-box"><div id="passQr"></div><span id="qrFallback" hidden>QR unavailable<br />show your pass code</span></div><div class="pass-code" id="passCode"></div><p class="form-hint">This pass contains a one-time registration code only. Show it to camp staff at check-in.</p><button class="button button-outline full-button" onclick="window.print()">Print pass</button></div></dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
